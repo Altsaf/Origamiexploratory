@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    
+    <title>The math of Origami</title>
+    <style>
+        body {
+            font-family: 'Times New Roman', Times, serif, Arial, sans-serif;
+            max-width: 820px;
+            margin: 24px auto;
+            padding: 0 16px;
+            line-height: 1.5;
+            background-color: #faf8f3;
+            
+        }
+        canvas {
+            display: block;
+            margin: 16px 0;
+            border: 1px solid #ccc;
+            background:#F1E9D2 ;
+            border-radius: 6px;
+        }
+        .legend {
+            font-size: 0.9em;
+            color: #444;
+        }
+        .mline { color: #ff1100; font-weight: bold; }
+        .vline { color: #0080ff; font-weight: bold; }
+        .odd { background: rgb(206, 232, 252)(36, 255, 7, 0.35); padding: 0 4px; }
+        .even{ background: #FFECB4; padding: 0 4px; }
+    </style>
+</head>
+<body>
+<h1>The math of Origami</h1>
+<p>Origami is the art of folding paper. Did you know it has a series of mathematical rules? Scroll to learn more.</p>
+<h2>Maekawa's Theory</h2>
+<label for="g">Mountain folds:</label>
+    <input type="number" id="g" min="0" value="3">
+    <label for="h">Valley folds:</label>
+    <input type="number" id="h" min="0" value="1">
+    <button onclick="checkM()">check</button>
+    <p id="r"></p>
+    <canvas id="mC" width="400" height="400"></canvas>
+    <p class="legend"> 
+    <span class='mline'>Mountain fold</span>
+    <span class='vline'>Valley fold</span>
+    </p> 
+    <p>Notice how for valid options, the difference between mountain and vally folds are 2?</p>
+    <p>Maekawa's Theorem states that for any vertex in a flat foldable origami crease pattern, the number of mountain folds and valley folds around a vertex is a difference of 2.</p>
+    <p>Formula: |M - V| = 2</p>
+    <h3>Try this:</h3>
+    <p>Enter the following combinations and see what happens:</p>
+    <ul>
+        <li>3 mountain folds and 1 valley fold</li>
+        <li>5 mountain folds and 3 valley folds</li>
+        <li>4 mountain folds and 4 valley folds</li>
+        <li>6 mountain folds and 3 valley folds</li>
+    </ul>
+    <h2>Kawasaki's Theorem</h2>
+    <p id="v1">Angle 1: 90°</p>
+    <input type="range" id="a1" min="10" max="170" value="90">
+    <p id="v2">Angle 2: 90°</p>
+    <input type="range" id="a2" min="10" max="170" value="90">
+    <p id="v3">Angle 3: 90°</p>
+    <input type="range" id="a3" min="10" max="170" value="90">
+    <p id="v4">Angle 4: 90°</p>
+    <input type="range" id="a4" min="10" max="170" value="90">
+    <h2>Alternating angle sums</h2>
+    <p id="sum1">Angle 1 + Angle 3 = 180°</p>
+    <p id="sum2">Angle 2 + Angle 4 = 180°</p>
+    <button onclick="checkK()">check</button>
+    <p id="x"></p>
+    <p>Notice how for valid options, the sum of alternating angles are equal to 180°?</p>
+    <p>Kawasaki's Theorem states that for any vertex in a flat foldable the alternating angles must add up to 180</p>
+
+    <canvas id="kC" width="320" height="320"></canvas>
+    <p class="legend">
+        <span class="odd">Odd angles (1, 3)</span> |
+        <span class="even">Even angles (2, 4)</span>
+    </p>
+    <h1>Sandbox</h1>
+    <p>Play around with both theorems together and make something that satisfies both</p>
+    <p>Try making a valid 6-crease pattern where no two angles are equal</p>
+    <label for="gb">Mountain folds:</label>
+    <input type="number" id="gb" min="0" value="3">
+
+    <label for="hb">Valley folds:</label>
+    <input type="number" id="hb" min="0" value="1">
+    <p id="creaseInfo"></p>
+    <div id="anglesContainerb"></div>
+    <h2>Alternating angle sums</h2>
+    <p id="sum1b">Odd angles sum = 0°</p>
+    <p id="sum2b">Even angles sum = 0°</p>
+    <p id="sumTotalb">Total angle sum = 0°</p>
+    <button onclick="checkBothb()">Check Both</button>
+    <p id="xb"></p>
+    <canvas id="sandboxCanvas" width="320" height="320"></canvas>
+    <p class="legend">
+        <span class="mline">— — Mountain</span> 
+        <span class="vline">- - - Valley</span> 
+        <span class="odd">Odd sectors</span> 
+        <span class="even">Even sectors</span>
+    </p>
+    <script>
+        function drawCrease(canvasId, angles, foldTypes, showSectors) {
+            const canvas = document.getElementById(canvasId);
+            const ctx = canvas.getContext("2d");
+            const w = canvas.width;
+            const h = canvas.height;
+            const cx = w / 2;
+            const cy = h / 2;
+            const r = Math.min(w, h) * 0.38;
+            ctx.clearRect(0, 0, w, h);
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.fillStyle = "#ffffff";
+            ctx.fill();
+            ctx.strokeStyle = "#888";
+            ctx.lineWidth = 2;
+            ctx.setLineDash([]);
+            ctx.stroke();
+            if (!angles || angles.length === 0) return;
+            let currentDeg = 0;
+            if (showSectors) {
+                for (let i = 0; i < angles.length; i++) {
+                    const startRad = (currentDeg * Math.PI) / 180;
+                    const endRad = ((currentDeg + angles[i]) * Math.PI) / 180;
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    ctx.arc(cx, cy, r, startRad, endRad);
+                    ctx.closePath();
+                    ctx.fillStyle = (i % 2 === 0)
+                        ? "rgba(255, 193, 7, 0.30)"
+                        : "rgba(33, 150, 243, 0.22)";
+                    ctx.fill();
+                    const midRad = (startRad + endRad) / 2;
+                    const lx = cx + Math.cos(midRad) * (r * 0.62);
+                    const ly = cy + Math.sin(midRad) * (r * 0.62);
+                    ctx.fillStyle = "#222";
+                    ctx.font = "12px Arial";
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+                    ctx.fillText(angles[i] + "°", lx, ly);
+                    currentDeg += angles[i];
+                }
+            }
+            currentDeg = 0;
+            for (let i = 0; i < angles.length; i++) {
+                const rad = (currentDeg * Math.PI) / 180;
+                const x2 = cx + Math.cos(rad) * r;
+                const y2 = cy + Math.sin(rad) * r;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(x2, y2);
+                ctx.lineWidth = 3;
+                const type = foldTypes[i] || "C";
+                if (type === "M") {
+                    ctx.strokeStyle = "#d32f2f"; 
+                    ctx.setLineDash([10, 4, 2, 4]);
+                } else if (type === "V") {
+                    ctx.strokeStyle = "#1976d2"; 
+                    ctx.setLineDash([6, 5]);
+                } else {
+                    ctx.strokeStyle = "#333333"; 
+                    ctx.setLineDash([]);
+                }
+                ctx.stroke();
+                if (type === "M" || type === "V") {
+                    const tx = cx + Math.cos(rad) * (r + 16);
+                    const ty = cy + Math.sin(rad) * (r + 16);
+                    ctx.fillStyle = type === "M" ? "#d32f2f" : "#1976d2";
+                    ctx.font = "bold 12px Arial";
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+                    ctx.fillText(type, tx, ty);
+                }
+                currentDeg += angles[i];
+            }
+            ctx.beginPath();
+            ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+            ctx.fillStyle = "#111";
+            ctx.setLineDash([]);
+            ctx.fill();
+        }
+        function checkM() {
+            var g = Number(document.getElementById("g").value);
+            var h = Number(document.getElementById("h").value);
+            var total = g + h;
+            if (g < 0 || h < 0 ||
+                document.getElementById("g").value === "" ||
+                document.getElementById("h").value === "") {
+                document.getElementById("r").innerHTML = "Enter not negative number.";
+                drawCrease("mC", [], [], false);
+                return;
+            }
+            if (Math.abs(g - h) == 2) {
+                document.getElementById("r").innerHTML =
+                    "This crease pattern does not violate Maekawa's theorem!";
+            } else {
+                document.getElementById("r").innerHTML =
+                    "This crease pattern violates Maekawa's theorem.";
+            }
+            var angles = [];
+            var foldType = [];
+            for (let i = 0; i < total; i++) {
+                angles.push(360 / total);
+                foldType.push(i < g ? "M" : "V");
+            }
+            drawCrease("mC", angles, foldType, false);
+        }
+        function updateAngles() {
+            var angles = [];
+            for (let i = 1; i <= 4; i++) {
+                var angle = Number(document.getElementById("a" + i).value);
+                angles.push(angle);
+                document.getElementById("v" + i).innerHTML =
+                    "Angle " + i + ": " + angle + "°";
+            }
+            var sum1 = angles[0] + angles[2];
+            var sum2 = angles[1] + angles[3];
+            document.getElementById("sum1").innerHTML =
+                "Angle 1 + Angle 3 = " + sum1 + "°";
+            document.getElementById("sum2").innerHTML =
+                "Angle 2 + Angle 4 = " + sum2 + "°";
+
+            drawCrease("kC", angles, ["C", "C", "C", "C"], true);
+        }
+        function checkK() {
+            var a1 = Number(document.getElementById("a1").value);
+            var a2 = Number(document.getElementById("a2").value);
+            var a3 = Number(document.getElementById("a3").value);
+            var a4 = Number(document.getElementById("a4").value);
+            if (a1 + a3 == 180 && a2 + a4 == 180) {
+                document.getElementById("x").innerHTML =
+                    "This crease pattern satisfies Kawasaki's theorem!";
+            } else {
+                document.getElementById("x").innerHTML =
+                    "This crease pattern violates Kawasaki's theorem!";
+            }
+        }
+        for (let i = 1; i <= 4; i++) {
+            document.getElementById("a" + i).addEventListener("input", updateAngles);
+        }
+        document.getElementById("g").addEventListener("input", checkM);
+        document.getElementById("h").addEventListener("input", checkM);
+        checkM();
+        updateAngles();
+        function rebuildSlidersb() {
+            var g = Number(document.getElementById("gb").value);
+            var h = Number(document.getElementById("hb").value);
+            var total = g + h;
+            var info = document.getElementById("creaseInfo");
+            var container = document.getElementById("anglesContainerb");
+            if (g < 0 || h < 0 ||
+                document.getElementById("gb").value === "" ||
+                document.getElementById("hb").value === "") {
+                info.innerHTML = "Enter valid non-negative fold counts.";
+                container.innerHTML = "";
+                updateAnglesb();
+                return;
+            }
+            if (total < 2) {
+                info.innerHTML = "Total folds (M + V): " + total + " need at least 2 folds for angles.";
+                container.innerHTML = "";
+                updateAnglesb();
+                return;
+            }
+            var evenText = (total >= 4 && total % 2 === 0)
+                ? "even fold count (valid)"
+                : "Must be even, 4 fold minimum";
+            info.innerHTML =
+                "Total folds (M + V): " + total + " — " + evenText +
+                " (" + total + " sliders)";
+            var defaultAngle = Math.round(360 / total);
+            container.innerHTML = "";
+            for (let i = 1; i <= total; i++) {
+                var label = document.createElement("p");
+                label.id = "v" + i + "b";
+                label.innerHTML = "Angle " + i + ": " + defaultAngle + "°";
+                var slider = document.createElement("input");
+                slider.type = "range";
+                slider.id = "a" + i + "b";
+                slider.min = "10";
+                slider.max = "170";
+                slider.value = defaultAngle;
+                slider.addEventListener("input", updateAnglesb);
+                container.appendChild(label);
+                container.appendChild(slider);
+            }
+            updateAnglesb();
+        }
+        function updateAnglesb() {
+            var g = Number(document.getElementById("gb").value);
+            var h = Number(document.getElementById("hb").value);
+            var total = g + h;
+            var oddSum = 0;
+            var evenSum = 0;
+            var angles = [];
+            var foldTypes = [];
+            for (let i = 1; i <= total; i++) {
+                var slider = document.getElementById("a" + i + "b");
+                var label = document.getElementById("v" + i + "b");
+                if (!slider || !label) continue;
+                var angle = Number(slider.value);
+                angles.push(angle);
+                foldTypes.push(i <= g ? "M" : "V");
+                label.innerHTML = "Angle " + i + ": " + angle + "°";
+                if (i % 2 === 1) {
+                    oddSum += angle;
+                } else {
+                    evenSum += angle;
+                }
+            }
+            document.getElementById("sum1b").innerHTML = "Odd angles sum = " + oddSum + "°";
+            document.getElementById("sum2b").innerHTML = "Even angles sum = " + evenSum + "°";
+            document.getElementById("sumTotalb").innerHTML = "Total angle sum = " + (oddSum + evenSum) + "°";
+            drawCrease("sandboxCanvas", angles, foldTypes, true);
+        }
+        function checkBothb() {
+            var g = Number(document.getElementById("gb").value);
+            var h = Number(document.getElementById("hb").value);
+            var total = g + h;
+            var validInputs = (
+                g >= 0 && h >= 0 &&
+                document.getElementById("gb").value !== "" &&
+                document.getElementById("hb").value !== ""
+            );
+            var maekawaPass = validInputs && (Math.abs(g - h) == 2);
+            var evenCreasesPass = validInputs && (total >= 4 && total % 2 === 0);
+            var oddSum = 0;
+            var evenSum = 0;
+            for (let i = 1; i <= total; i++) {
+                var slider = document.getElementById("a" + i + "b");
+                if (!slider) continue;
+                var angle = Number(slider.value);
+                if (i % 2 === 1) {
+                    oddSum += angle;
+                } else {
+                    evenSum += angle;
+                }
+            }
+            var kawasakiPass = evenCreasesPass && (oddSum == 180) && (evenSum == 180);
+            if (maekawaPass && kawasakiPass) {
+                document.getElementById("xb").innerHTML =
+                    "Both theorems satisfied! With " + total +
+                    " creases and alternating sums of 180° each";
+            } else {
+                var reasons = [];
+                if (!maekawaPass) reasons.push("Maekawa fails (|M - V| must equal 2)");
+                if (!evenCreasesPass) reasons.push("total folds (M + V = " + total + ") must be an even number of at least 4");
+                else if (!kawasakiPass) reasons.push("Kawasaki fails (odd and even angle sums must each equal 180°)");
+                document.getElementById("xb").innerHTML =
+                    "Not valid yet: " + reasons.join("; ") + ".";
+            }
+        }
+        document.getElementById("gb").addEventListener("input", rebuildSlidersb);
+        document.getElementById("hb").addEventListener("input", rebuildSlidersb);
+        rebuildSlidersb();
+    </script>
+</body>
+</html>
